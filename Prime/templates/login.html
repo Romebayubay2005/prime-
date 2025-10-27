@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRIME BUS - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Custom font family for the 'PRIME BUS' title to mimic the doodle style */
+        .doodle-title {
+            font-family: 'Permanent Marker', cursive;
+            letter-spacing: 0.1em;
+            text-shadow: 2px 2px 0 #fff; /* White outline effect */
+        }
+        /* Custom background to mimic the wireframe paper texture */
+        body {
+            background-color: #f7f3ed;
+            font-family: 'Inter', sans-serif;
+        }
+        /* Styles to mimic the hand-drawn, paper-sketch look */
+        .sketch-border {
+            border: 2px solid #333;
+            box-shadow: 6px 6px 0px 0px rgba(0, 0, 0, 0.2);
+        }
+        .sketch-button {
+            border: 2px solid #333;
+            box-shadow: 3px 3px 0px 0px rgba(0, 0, 0, 0.2);
+            transition: all 0.1s ease;
+            border-radius: 0.5rem; /* Default Tailwind rounding on buttons */
+        }
+        .sketch-button:active {
+            box-shadow: 1px 1px 0px 0px rgba(0, 0, 0, 0.2);
+            transform: translate(2px, 2px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-start md:items-center justify-center p-4">
+
+    <!-- Main Application Container (Login Screen) -->
+    <div id="app-container" class="w-full max-w-lg p-6 bg-white rounded-xl sketch-border">
+        
+        <!-- HEADER / TITLE -->
+        <h1 class="doodle-title text-5xl md:text-6xl text-center mb-10 text-gray-800">
+            PRIME BUS
+        </h1>
+
+        <div class="max-w-sm mx-auto p-6 bg-gray-50 rounded-lg">
+            
+            <!-- Tab Buttons -->
+            <div class="flex mb-8 border-2 border-gray-800 rounded-lg overflow-hidden">
+                <button id="tab-signup" class="w-1/2 p-3 font-semibold text-gray-700 bg-white hover:bg-gray-100 transition duration-150" onclick="toggleTab('signup')">
+                    SIGN UP
+                </button>
+                <button id="tab-login" class="w-1/2 p-3 font-semibold text-white bg-gray-700" onclick="toggleTab('login')">
+                    LOG IN
+                </button>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700">Username:</label>
+                    <input type="text" id="username" placeholder="Enter your username" class="mt-1 block w-full p-3 border-2 border-gray-400 rounded-lg shadow-inner focus:border-gray-800 focus:ring-0">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700">Password:</label>
+                    <input type="password" id="password" placeholder="Enter your password" class="mt-1 block w-full p-3 border-2 border-gray-400 rounded-lg shadow-inner focus:border-gray-800 focus:ring-0">
+                </div>
+                
+                <button id="auth-button" onclick="handleAuthAction()" class="w-full py-4 bg-gray-700 text-white text-xl font-bold sketch-button mt-10 hover:bg-gray-800">
+                    LOG IN
+                </button>
+            </div>
+
+            <p class="text-center text-sm mt-8 text-gray-600">
+                Don't have an account? <a href="#" onclick="toggleTab('signup'); return false;" class="text-gray-900 font-semibold underline">Sign Up</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Custom Modal for Messages (replaces alert()) -->
+    <div id="custom-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 rounded-xl sketch-border max-w-sm w-full text-center">
+            <h3 id="modal-title" class="text-xl font-bold mb-4 text-gray-800"></h3>
+            <p id="modal-message" class="mb-6 text-gray-700"></p>
+            <button onclick="closeModal()" class="py-2 px-5 bg-gray-700 text-white font-semibold rounded-lg hover:bg-gray-800 transition duration-150 sketch-button">
+                Got It
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'login';
+        const tabLogin = document.getElementById('tab-login');
+        const tabSignup = document.getElementById('tab-signup');
+        const authButton = document.getElementById('auth-button');
+
+        const modal = document.getElementById('custom-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+
+        function showModal(title, message) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleTab(tab) {
+            currentTab = tab;
+            if (tab === 'login') {
+                tabLogin.classList.add('bg-gray-700', 'text-white');
+                tabLogin.classList.remove('bg-white', 'text-gray-700', 'hover:bg-gray-100');
+                tabSignup.classList.add('bg-white', 'text-gray-700', 'hover:bg-gray-100');
+                tabSignup.classList.remove('bg-gray-700', 'text-white');
+                authButton.textContent = "LOG IN";
+            } else {
+                tabSignup.classList.add('bg-gray-700', 'text-white');
+                tabSignup.classList.remove('bg-white', 'text-gray-700', 'hover:bg-gray-100');
+                tabLogin.classList.add('bg-white', 'text-gray-700', 'hover:bg-gray-100');
+                tabLogin.classList.remove('bg-gray-700', 'text-white');
+                authButton.textContent = "SIGN UP";
+            }
+        }
+
+        function handleAuthAction() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (username === '' || password === '') {
+                showModal('Validation Error', 'Please enter both username and password.');
+                return;
+            }
+
+            if (currentTab === 'login') {
+                // Redirect to the newly created creator dashboard file
+                window.location.href = 'creator_dashboard.html';
+            } else {
+                // Simulate signup and notify user
+                showModal('Sign Up Success', 'Thank you for signing up! You can now log in.');
+                toggleTab('login'); // Switch to login after signup
+            }
+        }
+
+        // --- Initialization ---
+        window.onload = function() {
+            toggleTab('login'); 
+        }
+    </script>
+</body>
+</html>

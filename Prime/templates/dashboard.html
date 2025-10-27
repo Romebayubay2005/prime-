@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRIME BUS - Creator Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Using Inter for body, Permanent Marker for titles -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Shared Styles */
+        .doodle-title {
+            font-family: 'Permanent Marker', cursive;
+            letter-spacing: 0.1em;
+            text-shadow: 2px 2px 0 #fff; /* White outline effect */
+        }
+        body {
+            background-color: #f7f3ed; /* Paper background */
+            font-family: 'Inter', sans-serif;
+            color: #333; 
+        }
+        .sketch-border {
+            border: 2px solid #333;
+            box-shadow: 6px 6px 0px 0px rgba(0, 0, 0, 0.2);
+            border-radius: 12px; /* Uniform rounded corners */
+        }
+        .sketch-button {
+            border: 2px solid #333;
+            box-shadow: 3px 3px 0px 0px rgba(0, 0, 0, 0.2);
+            transition: all 0.1s ease;
+            border-radius: 9999px; /* Full rounded corners (pill shape) */
+            font-weight: 700;
+        }
+        /* Specific override for the Login/Signup tabs to use sharp corners */
+        .sketch-button.auth-tab {
+            border-radius: 0; 
+            box-shadow: none;
+            border: none;
+            font-weight: 600;
+        }
+        .sketch-button:active {
+            box-shadow: 1px 1px 0px 0px rgba(0, 0, 0, 0.2);
+            transform: translate(2px, 2px);
+        }
+
+        /* Dashboard Specific Styles */
+        .sidebar {
+            background-color: #333; 
+            color: white;
+            border-right: 2px solid #333;
+        }
+        .sidebar-item {
+            color: #f7f3ed;
+            border-left: 4px solid transparent;
+            border-radius: 6px;
+        }
+        .sidebar-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .sidebar-item-active {
+            background-color: rgba(255, 255, 255, 0.15); 
+            color: #f59e0b; /* Amber accent */
+            border-left: 4px solid #f59e0b; 
+            font-weight: 600;
+        }
+        .post-card {
+            border: 1px solid #ccc;
+            box-shadow: 3px 3px 0px 0px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+        }
+        .post-card:hover {
+            box-shadow: 5px 5px 0px 0px rgba(0, 0, 0, 0.15);
+            transform: translateY(-1px);
+        }
+        /* Input/Textarea Styling - Thicker border and inner shadow */
+        input:not([type="checkbox"]), textarea, select {
+            border: 2px solid #333; /* Darker border for a sketch look */
+            box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.1);
+            border-radius: 6px;
+        }
+        input:not([type="checkbox"]):focus, textarea:focus, select:focus {
+            border-color: #f59e0b !important; /* Amber focus */
+            box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.1), 0 0 0 2px rgba(245, 158, 11, 0.3);
+            outline: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-start md:items-center justify-center p-4">
+
+    <!-- 1. LOGIN SCREEN -->
+    <div id="login-screen" class="w-full max-w-md p-8 bg-gray-100 rounded-xl sketch-border">
+        
+        <!-- HEADER / TITLE -->
+        <h1 class="doodle-title text-5xl md:text-6xl text-center mb-10 text-gray-800">
+            PRIME BUS
+        </h1>
+
+        <div class="p-6 bg-white rounded-lg sketch-border">
+            
+            <!-- Tab Buttons -->
+            <div class="flex mb-8 border-2 border-gray-800 rounded-lg overflow-hidden">
+                <button id="tab-signup" class="w-1/2 p-3 text-gray-700 bg-white hover:bg-gray-100 transition duration-150 auth-tab" onclick="toggleAuthTab('signup')">
+                    SIGN UP
+                </button>
+                <button id="tab-login" class="w-1/2 p-3 text-white bg-gray-700 auth-tab" onclick="toggleAuthTab('login')">
+                    LOG IN
+                </button>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700">Username:</label>
+                    <input type="text" id="username" placeholder="Enter your username" class="mt-1 block w-full p-3 shadow-inner">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700">Password:</label>
+                    <input type="password" id="password" placeholder="Enter your password" class="mt-1 block w-full p-3 shadow-inner">
+                </div>
+                
+                <!-- Main Login Button using pill sketch style -->
+                <button id="auth-button" onclick="handleAuthAction()" class="w-full py-3 bg-amber-500 text-gray-900 text-xl font-bold sketch-button mt-10 hover:bg-amber-600">
+                    LOG IN
+                </button>
+            </div>
+
+            <p class="text-center text-sm mt-8 text-gray-600">
+                <a href="#" onclick="toggleAuthTab(currentAuthTab === 'login' ? 'signup' : 'login'); return false;" class="text-gray-900 font-semibold underline hover:text-amber-600 transition">
+                    Toggle to the other form
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <!-- 2. CREATOR DASHBOARD SCREEN -->
+    <div id="dashboard-screen" class="hidden w-full max-w-7xl bg-white sketch-border overflow-hidden min-h-[90vh] flex flex-col">
+        
+        <!-- HEADER / NAVIGATION BAR -->
+        <header class="bg-white p-4 border-b-2 border-gray-300 flex justify-center items-center">
+            <h1 class="doodle-title text-4xl md:text-5xl text-center text-gray-800">
+                PRIME BUS <span class="text-amber-500">Creator Panel</span>
+            </h1>
+        </header>
+
+        <!-- DASHBOARD LAYOUT -->
+        <div class="flex flex-1 flex-col md:flex-row">
+            
+            <!-- Sidebar / Main Navigation (Sketch Style) -->
+            <div class="md:w-64 p-6 sidebar flex flex-col justify-between border-b md:border-b-0">
+                <nav class="space-y-2">
+                    <div class="flex items-center p-2 mb-6 border-b border-gray-600 pb-4">
+                        <i class="fas fa-user-circle text-3xl mr-3 text-amber-500"></i>
+                        <p class="text-lg font-medium" id="user-greeting">Welcome, <span class="font-bold">Creator</span></p>
+                    </div>
+                    
+                    <button id="dashboard-link" onclick="handleNavigation('Dashboard')" class="w-full flex items-center p-3 transition duration-150 sidebar-item">
+                        <i class="fas fa-home w-5 mr-3"></i>
+                        Dashboard
+                    </button>
+                    <!-- Dedicated button to enter the Editor view -->
+                    <button onclick="createPost()" class="w-full flex items-center justify-center p-3 my-4 text-center sketch-button bg-amber-500 text-gray-900 font-bold hover:bg-amber-600">
+                        <i class="fas fa-plus-square w-5 mr-3"></i>
+                        New Post
+                    </button>
+                    <button onclick="handleNavigation('My Posts')" class="w-full flex items-center p-3 transition duration-150 sidebar-item">
+                        <i class="fas fa-file-alt w-5 mr-3"></i>
+                        My Published Posts
+                    </button>
+                    <button onclick="handleNavigation('Drafts')" class="w-full flex items-center p-3 transition duration-150 sidebar-item">
+                        <i class="fas fa-pencil-ruler w-5 mr-3"></i>
+                        Drafts
+                    </button>
+                    
+                    <div class="pt-4 mt-4 border-t border-gray-600">
+                        <button onclick="handleNavigation('Account')" class="w-full flex items-center p-3 transition duration-150 sidebar-item">
+                            <i class="fas fa-user-cog w-5 mr-3"></i>
+                            Account
+                        </button>
+                    </div>
+                </nav>
+
+                <button onclick="handleLogout()" class="w-full mt-10 py-2 bg-red-600 text-white font-semibold hover:bg-red-700 transition duration-150 sketch-button">
+                    <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                </button>
+            </div>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 p-6 md:p-10 bg-gray-50/50">
+                <!-- Top Action Bar (hidden when editor is active) -->
+                <div id="action-bar" class="flex flex-col sm:flex-row justify-between items-center mb-8">
+                    <h2 id="content-header" class="doodle-title text-3xl text-gray-700 mb-4 sm:mb-0">Dashboard</h2>
+                    <button onclick="createPost()" class="py-3 px-6 bg-gray-700 text-white font-semibold hover:bg-gray-800 transition duration-150 sketch-button">
+                        <i class="fas fa-pen-nib mr-2"></i> Quick Write
+                    </button>
+                </div>
+                
+                <!-- Blog Post List / Main Content (Default View) -->
+                <div id="post-list" class="grid gap-6 sm:grid-cols-1 lg:grid-cols-2">
+                    <!-- Content is generated dynamically -->
+                </div>
+
+                <!-- Post Editor Section (New View - hidden by default) -->
+                <section id="post-editor-section" class="hidden">
+                    <div class="bg-white p-6 md:p-8 rounded-xl sketch-border">
+                        <input id="post-title" type="text" placeholder="Enter Post Title Here (Max 100 chars)" maxlength="100" class="w-full text-3xl font-bold mb-4 p-3 border-b-2 border-gray-800 focus:border-amber-500 outline-none transition duration-150" />
+                        
+                        <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mb-6">
+                            <select id="post-category" class="flex-1 p-3 transition duration-150">
+                                <option value="" disabled selected>Select Category</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Content">Content</option>
+                                <option value="Review">Review</option>
+                            </select>
+                            <input id="post-date" type="text" value="" disabled class="flex-1 p-3 bg-gray-100 text-gray-600 cursor-not-allowed" />
+                        </div>
+                        
+                        <textarea id="post-content" rows="15" placeholder="Start writing your article content here..." class="w-full p-4 resize-y transition duration-150 text-base"></textarea>
+
+                        <div class="flex justify-end space-x-4 mt-6">
+                            <button onclick="cancelPost()" class="py-3 px-6 bg-gray-300 text-gray-800 font-semibold hover:bg-gray-400 transition duration-150 sketch-button">
+                                <i class="fas fa-times mr-2"></i> Cancel
+                            </button>
+                            <button onclick="savePost()" class="py-3 px-6 bg-green-600 text-white font-semibold hover:bg-green-700 transition duration-150 sketch-button">
+                                <i class="fas fa-save mr-2"></i> Save Draft
+                            </button>
+                            <button onclick="publishPost()" class="py-3 px-6 bg-blue-600 text-white font-semibold hover:bg-blue-700 transition duration-150 sketch-button">
+                                <i class="fas fa-paper-plane mr-2"></i> Submit for Review
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Custom Modal for Messages (Shared) -->
+    <div id="custom-modal" class="fixed inset-0 bg-gray-900 bg-opacity-70 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white p-8 rounded-xl sketch-border max-w-md w-full text-center border-t-4 border-amber-500">
+            <h3 id="modal-title" class="doodle-title text-2xl mb-4 text-gray-800"></h3>
+            <p id="modal-message" class="mb-6 text-gray-700"></p>
+            <button onclick="closeModal()" class="py-2 px-6 bg-amber-500 text-gray-900 font-semibold hover:bg-amber-600 transition duration-150 sketch-button">
+                Got It
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentAuthTab = 'login'; // State for login/signup tab
+        let currentView = 'Login';    // State for overall app view
+
+        // Elements for Login Screen
+        const loginScreen = document.getElementById('login-screen');
+        const tabLogin = document.getElementById('tab-login');
+        const tabSignup = document.getElementById('tab-signup');
+        const authButton = document.getElementById('auth-button');
+
+        // Elements for Dashboard Screen
+        const dashboardScreen = document.getElementById('dashboard-screen');
+        const contentHeader = document.getElementById('content-header');
+        const postList = document.getElementById('post-list');
+        const actionBar = document.getElementById('action-bar');
+        const editorSection = document.getElementById('post-editor-section');
+        
+        // Elements for Modal
+        const modal = document.getElementById('custom-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+
+        // --- Utility Functions ---
+
+        function showModal(title, message) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleAuthTab(tab) {
+            currentAuthTab = tab;
+            // Remove active/color classes from both tabs
+            tabLogin.classList.remove('bg-gray-700', 'text-white', 'text-gray-900', 'bg-white');
+            tabSignup.classList.remove('bg-gray-700', 'text-white', 'text-gray-900', 'bg-white');
+
+            if (tab === 'login') {
+                tabLogin.classList.add('bg-gray-700', 'text-white');
+                tabSignup.classList.add('bg-white', 'text-gray-700', 'hover:bg-gray-100');
+                authButton.textContent = "LOG IN";
+            } else {
+                tabSignup.classList.add('bg-gray-700', 'text-white');
+                tabLogin.classList.add('bg-white', 'text-gray-700', 'hover:bg-gray-100');
+                authButton.textContent = "SIGN UP";
+            }
+        }
+
+        function handleAuthAction() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (username === '' || password === '') {
+                showModal('Validation Error', 'Please enter both username and password.');
+                return;
+            }
+
+            if (currentAuthTab === 'login') {
+                // Simulate successful login and switch to dashboard view
+                renderView('Dashboard');
+            } else {
+                // Simulate signup and notify user
+                showModal('Sign Up Success', 'Thank you for signing up! You can now log in.');
+                toggleAuthTab('login'); // Switch to login after signup
+            }
+        }
+        
+        function handleLogout() {
+            // Simulate logging out and switch back to login view
+            showModal('Logged Out', 'You have been successfully logged out of the Creator Panel.');
+            renderView('Login');
+        }
+
+
+        // --- Editor Functions ---
+
+        function createPost() {
+            // Clear previous content and switch to editor view
+            document.getElementById('post-title').value = '';
+            document.getElementById('post-category').selectedIndex = 0;
+            document.getElementById('post-content').value = '';
+            document.getElementById('post-date').value = `Drafting: ${new Date().toLocaleDateString()}`;
+            handleNavigation('Editor');
+        }
+
+        function savePost() {
+            const title = document.getElementById('post-title').value;
+            if (!title) {
+                showModal('Error', 'Please enter a title before saving the draft.');
+                return;
+            }
+            showModal('Draft Saved!', `The post "${title}" has been saved locally as a draft.`);
+            handleNavigation('Drafts'); // Switch to drafts view after saving
+        }
+
+        function publishPost() {
+            const title = document.getElementById('post-title').value;
+            if (!title) {
+                showModal('Error', 'Please enter a title and content before submitting.');
+                return;
+            }
+            showModal('Submission Sent!', `The article "${title}" has been successfully submitted for review by the admin team.`);
+            handleNavigation('My Posts'); // Switch to My Posts view after publishing
+        }
+
+        function cancelPost() {
+            showModal('Draft Cancelled', 'Returning to Dashboard. Any unsaved changes are lost.');
+            handleNavigation('Dashboard');
+        }
+
+        function viewPost(postTitle) {
+            showModal('Post Management', `You could edit, delete, or check the review status for: "${postTitle}".`);
+        }
+
+        // --- Main Navigation Logic ---
+
+        function handleNavigation(section) {
+            currentView = section;
+            
+            // 1. Determine which view to show
+            const isEditorView = section === 'Editor';
+            
+            // 2. Reset/Hide all main content areas
+            postList.innerHTML = '';
+            postList.classList.add('hidden');
+            editorSection.classList.add('hidden');
+            actionBar.classList.remove('hidden'); 
+            
+            // 3. Handle Editor View Switch
+            if (isEditorView) {
+                actionBar.classList.add('hidden'); 
+                editorSection.classList.remove('hidden');
+                contentHeader.textContent = 'Create New Article';
+            } 
+            // 4. Handle List/Content Views
+            else {
+                postList.classList.remove('hidden');
+                contentHeader.textContent = section;
+                
+                // Generate dynamic placeholder content based on section
+                let posts = [];
+                if (section === 'Dashboard') {
+                    // Custom user dashboard content
+                    postList.innerHTML = `
+                        <div class="col-span-full grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div class="p-6 bg-white rounded-xl sketch-border border-t-4 border-amber-500">
+                                <p class="text-4xl font-bold text-gray-800">18</p>
+                                <p class="text-gray-500 mt-1">Published Articles</p>
+                            </div>
+                            <div class="p-6 bg-white rounded-xl sketch-border border-t-4 border-green-600">
+                                <p class="text-4xl font-bold text-gray-800">5</p>
+                                <p class="text-gray-500 mt-1">Drafts in Progress</p>
+                            </div>
+                            <div class="p-6 bg-white rounded-xl sketch-border border-t-4 border-blue-600">
+                                <p class="text-4xl font-bold text-gray-800">4,502</p>
+                                <p class="text-gray-500 mt-1">Total Views</p>
+                            </div>
+                        </div>
+                        <div class="col-span-full p-8 bg-white rounded-xl sketch-border">
+                            <h3 class="doodle-title text-2xl mb-3 text-gray-700">Creator's Checklist</h3>
+                            <ul class="space-y-2 text-gray-600 list-disc list-inside ml-4">
+                                <li>Categorize your posts for better discoverability.</li>
+                                <li>Use the "Submit for Review" button when ready.</li>
+                                <li>Keep track of your view counts to see what resonates!</li>
+                            </ul>
+                        </div>
+                    `;
+                    contentHeader.classList.add('doodle-title');
+                } else if (section === 'My Posts') {
+                    posts = [
+                        { title: `Exploring Modern Web Design Trends`, snippet: 'A deep dive into professional UI/UX, responsive layouts, and clean aesthetics that define today\'s best websites.', status: 'Published', date: 'April 1, 2024', category: 'Technology', icon: 'fas fa-check-circle text-green-500' },
+                        { title: `The Power of Consistent Branding`, snippet: 'How unified visual elements, from color palettes to typography, can strengthen your market presence and user trust.', status: 'Published', date: 'March 25, 2024', category: 'Marketing', icon: 'fas fa-check-circle text-green-500' },
+                        { title: `Mastering the Art of Digital Storytelling`, snippet: 'Tips and tricks for crafting compelling narratives that resonate with your online audience and drive engagement.', status: 'Pending Review', date: 'March 18, 2024', category: 'Content', icon: 'fas fa-clock text-blue-500' }
+                    ];
+                } else if (section === 'Drafts') {
+                    posts = [
+                        { title: `Draft: SEO Strategy for 2025`, snippet: 'Initial thoughts on keyword research and content optimization for next year\'s search engine algorithms.', status: 'Draft', date: 'Drafted: April 5, 2024', category: 'WIP', icon: 'fas fa-pencil-alt text-gray-500' },
+                        { title: `Draft: Team Collaboration Tools Review`, snippet: 'Comparing Slack, Teams, and specialized project management software for peak productivity.', status: 'Draft', date: 'Drafted: March 30, 2024', category: 'Review', icon: 'fas fa-pencil-alt text-gray-500' }
+                    ];
+                } else if (section === 'Account') {
+                    postList.innerHTML = '<div class="col-span-full p-8 bg-white rounded-xl sketch-border"><h3 class="doodle-title text-2xl mb-3 text-gray-700">Account Settings</h3><p class="text-gray-600">Manage your profile details, change your creator bio, and reset your password here. This area is private and secure.</p><div class="mt-6 space-y-4"><input type="email" placeholder="Email" class="w-full p-3 border-2 border-gray-400 rounded-lg"><input type="password" placeholder="New Password" class="w-full p-3 border-2 border-gray-400 rounded-lg"><button class="py-2 px-6 bg-blue-600 text-white font-semibold hover:bg-blue-700 transition duration-150 sketch-button">Update Profile</button></div></div>';
+                }
+
+                if (posts.length > 0) {
+                    posts.forEach(post => {
+                        const postHtml = `
+                            <div class="post-card cursor-pointer p-6 bg-white rounded-lg hover:ring-2 hover:ring-amber-500 flex flex-col" onclick="viewPost('${post.title}')">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">${post.category}</span>
+                                    <div class="flex items-center text-sm font-medium">
+                                        <i class="${post.icon} mr-2"></i>
+                                        <span class="text-gray-600">${post.status}</span>
+                                    </div>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-800 mb-2">${post.title}</h3>
+                                <p class="text-gray-600 mb-4 flex-grow">${post.snippet}</p>
+                                
+                                <div class="flex justify-between items-center text-sm text-gray-400 border-t pt-3 mt-auto">
+                                    <p class="text-gray-500">${post.date}</p>
+                                    <p class="text-gray-700 font-medium hover:text-gray-900">Manage Post &rarr;</p>
+                                </div>
+                            </div>
+                        `;
+                        postList.innerHTML += postHtml;
+                    });
+                }
+            }
+            
+            // 5. Update Sidebar Active State
+            document.querySelectorAll('.sidebar-item-active').forEach(btn => {
+                btn.classList.remove('sidebar-item-active');
+            });
+
+            if (section !== 'Editor' && section !== 'Login') {
+                const targetButton = Array.from(document.querySelectorAll('nav button')).find(btn => btn.textContent.trim().startsWith(section.split(' ')[0]));
+                if (targetButton) {
+                    targetButton.classList.add('sidebar-item-active');
+                }
+            }
+            
+            // Remove doodle-title from header if not on the main dashboard
+            if (section !== 'Dashboard') {
+                contentHeader.classList.remove('doodle-title');
+            } else {
+                contentHeader.classList.add('doodle-title');
+            }
+        }
+        
+        // --- View Manager (Toggles between Login and Dashboard) ---
+
+        function renderView(view) {
+            currentView = view;
+            if (view === 'Login') {
+                loginScreen.classList.remove('hidden');
+                dashboardScreen.classList.add('hidden');
+                // Reset auth tab on return
+                toggleAuthTab('login'); 
+            } else if (view === 'Dashboard') {
+                loginScreen.classList.add('hidden');
+                dashboardScreen.classList.remove('hidden');
+                // Navigate to the Dashboard home view upon login
+                handleNavigation('Dashboard');
+            }
+        }
+
+        // --- Initialization ---
+        window.onload = function() {
+            // Initial render state
+            renderView('Login');
+        }
+    </script>
+</body>
+</html>
